@@ -1,0 +1,59 @@
+{
+  "fetchedAt": "2026-06-11T00:00:00.000Z",
+  "server_types": [
+    {
+      "id": 104,
+      "name": "cx22",
+      "description": "CX22",
+      "cores": 2,
+      "memory": 4,
+      "disk": 40,
+      "deprecated": false,
+      "cpu_type": "shared",
+      "storage_type": "local",
+      "architecture": "x86",
+      "category": "regular_purpose",
+      "locations": [
+        { "id": 1, "name": "fsn1", "available": true, "recommended": true, "deprecation": null },
+        { "id": 5, "name": "ash", "available": true, "recommended": false, "deprecation": null }
+      ],
+      "prices": [
+        {
+          "location": "fsn1",
+          "price_hourly": { "net": "0.0063000000", "gross": "0.0074970000" },
+          "price_monthly": { "net": "3.8500000000", "gross": "4.5815000000" },
+          "included_traffic": 21990232555520,
+          "price_per_tb_traffic": { "net": "1.0000000000", "gross": "1.1900000000" }
+        },
+        {
+          "location": "ash",
+          "price_hourly": { "net": "0.0071000000", "gross": "0.0084490000" },
+          "price_monthly": { "net": "4.3500000000", "gross": "5.1765000000" },
+          "included_traffic": 1099511627776,
+          "price_per_tb_traffic": { "net": "1.0000000000", "gross": "1.1900000000" }
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "name": "ccx13",
+      "description": "CCX13",
+      "cores": 2,
+      "memory": 8,
+      "disk": 80,
+      "deprecated": false,
+      "cpu_type": "dedicated",
+      "storage_type": "local",
+      "architecture": "x86",
+      "prices": [
+        {
+          "location": "fsn1",
+          "price_hourly": { "net": "0.0192000000", "gross": "0.0228480000" },
+          "price_monthly": { "net": "11.9900000000", "gross": "14.2681000000" },
+          "included_traffic": 21990232555520,
+          "price_per_tb_traffic": { "net": "1.0000000000", "gross": "1.1900000000" }
+        }
+      ]
+    }
+  ]
+}

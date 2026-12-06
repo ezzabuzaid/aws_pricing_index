@@ -99,7 +99,6 @@ CREATE UNIQUE INDEX "TermAttribute_pricingTermId_attributeName_key" ON "TermAttr
 -- Performance Indexes
 CREATE INDEX "Product_serviceCode_regionCode_idx" ON "Product"("serviceCode", "regionCode");
 CREATE INDEX "Product_serviceCode_regionCode_productFamily_idx" ON "Product"("serviceCode", "regionCode", "productFamily");
-CREATE INDEX "Product_sku_idx" ON "Product"("sku");
 CREATE INDEX "Product_productFamily_idx" ON "Product"("productFamily");
 CREATE INDEX "Product_serviceCode_productFamily_idx" ON "Product"("serviceCode", "productFamily");
 CREATE INDEX "Product_regionCode_productFamily_idx" ON "Product"("regionCode", "productFamily");

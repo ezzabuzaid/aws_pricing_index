@@ -1,0 +1,20 @@
+{
+  "fetchedAt": "2026-06-11T00:00:00.000Z",
+  "load_balancer_types": [
+    {
+      "id": 1,
+      "name": "lb11",
+      "description": "LB11",
+      "max_connections": 10000,
+      "max_services": 5,
+      "max_targets": 25,
+      "prices": [
+        {
+          "location": "fsn1",
+          "price_hourly": { "net": "0.0080000000", "gross": "0.0095200000" },
+          "price_monthly": { "net": "4.9000000000", "gross": "5.8310000000" }
+        }
+      ]
+    }
+  ]
+}

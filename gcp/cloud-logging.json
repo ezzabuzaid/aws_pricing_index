@@ -1,0 +1,187 @@
+{
+  "serviceId": "5490-F7B7-8DF6",
+  "displayName": "Cloud Logging",
+  "fetchedAt": "2026-06-08T13:19:02.568Z",
+  "skuCount": 3,
+  "skus": [
+    {
+      "name": "services/5490-F7B7-8DF6/skus/143F-A1B0-E0BE",
+      "skuId": "143F-A1B0-E0BE",
+      "description": "Log Storage cost",
+      "category": {
+        "serviceDisplayName": "Cloud Logging",
+        "resourceFamily": "ApplicationServices",
+        "resourceGroup": "Logs",
+        "usageType": "OnDemand"
+      },
+      "serviceRegions": [
+        "asia-east1",
+        "asia-east2",
+        "asia-northeast1",
+        "asia-northeast2",
+        "asia-northeast3",
+        "asia-south1",
+        "asia-south2",
+        "asia-southeast1",
+        "asia-southeast2",
+        "australia-southeast1",
+        "australia-southeast2",
+        "europe-central2",
+        "europe-north1",
+        "europe-southwest1",
+        "europe-west1",
+        "europe-west2",
+        "europe-west3",
+        "europe-west4",
+        "europe-west6",
+        "europe-west8",
+        "europe-west9",
+        "northamerica-northeast1",
+        "northamerica-northeast2",
+        "southamerica-east1",
+        "southamerica-west1",
+        "us",
+        "us-central1",
+        "us-central2",
+        "us-east1",
+        "us-east4",
+        "us-east7",
+        "us-west1",
+        "us-west2",
+        "us-west3",
+        "us-west4"
+      ],
+      "pricingInfo": [
+        {
+          "summary": "",
+          "pricingExpression": {
+            "usageUnit": "GiBy",
+            "displayQuantity": 1,
+            "tieredRates": [
+              {
+                "startUsageAmount": 0,
+                "unitPrice": {
+                  "currencyCode": "USD",
+                  "units": "0",
+                  "nanos": 0
+                }
+              },
+              {
+                "startUsageAmount": 50,
+                "unitPrice": {
+                  "currencyCode": "USD",
+                  "units": "0",
+                  "nanos": 500000000
+                }
+              }
+            ],
+            "usageUnitDescription": "gibibyte",
+            "baseUnit": "By",
+            "baseUnitDescription": "byte",
+            "baseUnitConversionFactor": 1073741824
+          },
+          "aggregationInfo": {
+            "aggregationLevel": "PROJECT",
+            "aggregationInterval": "MONTHLY",
+            "aggregationCount": 1
+          },
+          "currencyConversionRate": 1,
+          "effectiveTime": "2026-06-07T07:00:00Z"
+        }
+      ],
+      "serviceProviderName": "Google",
+      "geoTaxonomy": {
+        "type": "GLOBAL",
+        "regions": []
+      }
+    },
+    {
+      "name": "services/5490-F7B7-8DF6/skus/376D-A4B0-82E4",
+      "skuId": "376D-A4B0-82E4",
+      "description": "Vended Logs Storage",
+      "category": {
+        "serviceDisplayName": "Cloud Logging",
+        "resourceFamily": "ApplicationServices",
+        "resourceGroup": "Logs",
+        "usageType": "OnDemand"
+      },
+      "serviceRegions": [
+        "global"
+      ],
+      "pricingInfo": [
+        {
+          "summary": "",
+          "pricingExpression": {
+            "usageUnit": "GiBy",
+            "displayQuantity": 1,
+            "tieredRates": [
+              {
+                "startUsageAmount": 0,
+                "unitPrice": {
+                  "currencyCode": "USD",
+                  "units": "0",
+                  "nanos": 250000000
+                }
+              }
+            ],
+            "usageUnitDescription": "gibibyte",
+            "baseUnit": "By",
+            "baseUnitDescription": "byte",
+            "baseUnitConversionFactor": 1073741824
+          },
+          "currencyConversionRate": 1,
+          "effectiveTime": "2026-06-07T07:00:00Z"
+        }
+      ],
+      "serviceProviderName": "Google",
+      "geoTaxonomy": {
+        "type": "GLOBAL",
+        "regions": []
+      }
+    },
+    {
+      "name": "services/5490-F7B7-8DF6/skus/F4AE-5A52-ACE3",
+      "skuId": "F4AE-5A52-ACE3",
+      "description": "Log Retention cost",
+      "category": {
+        "serviceDisplayName": "Cloud Logging",
+        "resourceFamily": "ApplicationServices",
+        "resourceGroup": "Logs",
+        "usageType": "OnDemand"
+      },
+      "serviceRegions": [
+        "global"
+      ],
+      "pricingInfo": [
+        {
+          "summary": "",
+          "pricingExpression": {
+            "usageUnit": "GiBy.mo",
+            "displayQuantity": 1,
+            "tieredRates": [
+              {
+                "startUsageAmount": 0,
+                "unitPrice": {
+                  "currencyCode": "USD",
+                  "units": "0",
+                  "nanos": 10000000
+                }
+              }
+            ],
+            "usageUnitDescription": "gibibyte month",
+            "baseUnit": "By.s",
+            "baseUnitDescription": "byte second",
+            "baseUnitConversionFactor": 2783138807808000
+          },
+          "currencyConversionRate": 1,
+          "effectiveTime": "2026-06-07T07:00:00Z"
+        }
+      ],
+      "serviceProviderName": "Google",
+      "geoTaxonomy": {
+        "type": "GLOBAL",
+        "regions": []
+      }
+    }
+  ]
+}

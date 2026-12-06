@@ -1,57 +1,9 @@
-import { connect, disconnect, query, queryOne } from './db.ts';
+import { connect, disconnect, query } from './db.ts';
+import { REGION_NAMES } from './utils.ts';
 
-// Major AWS regions to keep (standard regions, not local/wavelength zones)
-const MAJOR_REGIONS = [
-  // US & Canada
-  'us-east-1',
-  'us-east-2',
-  'us-west-1',
-  'us-west-2',
-  'ca-central-1',
-  'ca-west-1',
-
-  // Europe
-  'eu-west-1',
-  'eu-west-2',
-  'eu-west-3',
-  'eu-central-1',
-  'eu-central-2',
-  'eu-north-1',
-  'eu-south-1',
-  'eu-south-2',
-  'il-central-1',
-
-  // Middle East & Africa
-  'af-south-1',
-  'me-south-1',
-  'me-central-1',
-
-  // Asia Pacific
-  'ap-east-1',
-  'ap-east-2',
-  'ap-south-1',
-  'ap-south-2',
-  'ap-southeast-1',
-  'ap-southeast-2',
-  'ap-southeast-3',
-  'ap-southeast-4',
-  'ap-southeast-5',
-  'ap-southeast-7',
-  'ap-northeast-1',
-  'ap-northeast-2',
-  'ap-northeast-3',
-
-  // South America
-  'sa-east-1',
-  'mx-central-1',
-
-  // GovCloud (optional, keeping for completeness)
-  'us-gov-east-1',
-  'us-gov-west-1',
-
-  // Global services pseudo-region
-  'aws-global',
-];
+// Keep exactly the regions seed.ts loads. REGION_NAMES is the single source of
+// truth for seed scope, so cleanup can never drift out of sync with it.
+const MAJOR_REGIONS = Object.keys(REGION_NAMES);
 
 async function getTableSizes(): Promise<void> {
   const sizeQuery = `

@@ -1,0 +1,27 @@
+{
+  "fetchedAt": "2026-06-11T00:00:00.000Z",
+  "pricing": {
+    "currency": "USD",
+    "vat_rate": "0.000000",
+    "image": { "price_per_gb_month": { "net": "0.0100000000", "gross": "0.0100000000" } },
+    "volume": { "price_per_gb_month": { "net": "0.0440000000", "gross": "0.0440000000" } },
+    "server_backup": { "percentage": "20.0000000000" },
+    "primary_ips": [
+      {
+        "type": "ipv4",
+        "prices": [
+          { "location": "fsn1", "price_hourly": { "net": "0.0008000000" }, "price_monthly": { "net": "0.5000000000" } }
+        ]
+      }
+    ],
+    "floating_ips": [
+      {
+        "type": "ipv4",
+        "prices": [
+          { "location": "fsn1", "price_monthly": { "net": "3.5000000000" } },
+          { "location": "ash", "price_monthly": { "net": "4.0000000000" } }
+        ]
+      }
+    ]
+  }
+}

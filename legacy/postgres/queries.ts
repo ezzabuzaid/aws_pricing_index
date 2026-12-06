@@ -4,7 +4,7 @@ import type {
   PricingTermRecord,
   PriceDimensionRecord,
   TermAttributeRecord,
-} from './types.js';
+} from './types.ts';
 
 export interface QueryConfig {
   text: string;
@@ -351,46 +351,52 @@ export function countTable(tableName: string): QueryConfig {
   };
 }
 
-// Non-unique indexes to disable during seeding for performance
+// Non-unique indexes to disable during seeding for performance.
+// Must mirror the non-unique CREATE INDEX statements in ddl.sql exactly.
 export const NON_UNIQUE_INDEXES = [
   // Product indexes
   'Product_serviceCode_regionCode_idx',
   'Product_serviceCode_regionCode_productFamily_idx',
-  'Product_sku_idx',
   'Product_productFamily_idx',
   'Product_serviceCode_productFamily_idx',
   'Product_regionCode_productFamily_idx',
   // ProductAttribute indexes
   'ProductAttribute_name_value_idx',
   'ProductAttribute_name_dataType_idx',
-  'ProductAttribute_productId_name_idx',
+  'ProductAttribute_productId_name_covering_idx',
   'ProductAttribute_value_idx',
   // PricingTerm indexes
-  'PricingTerm_termType_idx',
+  'PricingTerm_productId_idx',
   'PricingTerm_termType_productId_idx',
   // PriceDimension indexes
   'PriceDimension_unit_idx',
   'PriceDimension_pricePerUnitUsd_idx',
   'PriceDimension_pricePerUnitUsd_unit_idx',
+  'PriceDimension_pricingTermId_unit_idx',
+  'PriceDimension_pricingTermId_hrs_partial_idx',
+  'PriceDimension_pricingTermId_quantity_partial_idx',
 ];
 
-// Index definitions for recreation
+// Index definitions for recreation. Keys must match NON_UNIQUE_INDEXES and the
+// statements must match ddl.sql so a seed run rebuilds the exact same indexes.
 export const INDEX_DEFINITIONS: Record<string, string> = {
   'Product_serviceCode_regionCode_idx': 'CREATE INDEX "Product_serviceCode_regionCode_idx" ON "Product"("serviceCode", "regionCode")',
   'Product_serviceCode_regionCode_productFamily_idx': 'CREATE INDEX "Product_serviceCode_regionCode_productFamily_idx" ON "Product"("serviceCode", "regionCode", "productFamily")',
-  'Product_sku_idx': 'CREATE INDEX "Product_sku_idx" ON "Product"("sku")',
   'Product_productFamily_idx': 'CREATE INDEX "Product_productFamily_idx" ON "Product"("productFamily")',
   'Product_serviceCode_productFamily_idx': 'CREATE INDEX "Product_serviceCode_productFamily_idx" ON "Product"("serviceCode", "productFamily")',
   'Product_regionCode_productFamily_idx': 'CREATE INDEX "Product_regionCode_productFamily_idx" ON "Product"("regionCode", "productFamily")',
   'ProductAttribute_name_value_idx': 'CREATE INDEX "ProductAttribute_name_value_idx" ON "ProductAttribute"("name", "value")',
   'ProductAttribute_name_dataType_idx': 'CREATE INDEX "ProductAttribute_name_dataType_idx" ON "ProductAttribute"("name", "dataType")',
-  'ProductAttribute_productId_name_idx': 'CREATE INDEX "ProductAttribute_productId_name_idx" ON "ProductAttribute"("productId", "name")',
+  'ProductAttribute_productId_name_covering_idx': 'CREATE INDEX "ProductAttribute_productId_name_covering_idx" ON "ProductAttribute"("productId", "name") INCLUDE ("value")',
   'ProductAttribute_value_idx': 'CREATE INDEX "ProductAttribute_value_idx" ON "ProductAttribute"("value")',
-  'PricingTerm_termType_idx': 'CREATE INDEX "PricingTerm_termType_idx" ON "PricingTerm"("termType")',
+  'PricingTerm_productId_idx': 'CREATE INDEX "PricingTerm_productId_idx" ON "PricingTerm"("productId")',
   'PricingTerm_termType_productId_idx': 'CREATE INDEX "PricingTerm_termType_productId_idx" ON "PricingTerm"("termType", "productId")',
   'PriceDimension_unit_idx': 'CREATE INDEX "PriceDimension_unit_idx" ON "PriceDimension"("unit")',
   'PriceDimension_pricePerUnitUsd_idx': 'CREATE INDEX "PriceDimension_pricePerUnitUsd_idx" ON "PriceDimension"("pricePerUnitUsd")',
   'PriceDimension_pricePerUnitUsd_unit_idx': 'CREATE INDEX "PriceDimension_pricePerUnitUsd_unit_idx" ON "PriceDimension"("pricePerUnitUsd", "unit")',
+  'PriceDimension_pricingTermId_unit_idx': 'CREATE INDEX "PriceDimension_pricingTermId_unit_idx" ON "PriceDimension"("pricingTermId", "unit")',
+  'PriceDimension_pricingTermId_hrs_partial_idx': `CREATE INDEX "PriceDimension_pricingTermId_hrs_partial_idx" ON "PriceDimension"("pricingTermId") WHERE "unit" IN ('Hrs', 'Hours')`,
+  'PriceDimension_pricingTermId_quantity_partial_idx': `CREATE INDEX "PriceDimension_pricingTermId_quantity_partial_idx" ON "PriceDimension"("pricingTermId") WHERE "unit" = 'Quantity'`,
 };
 
 export function dropIndex(indexName: string): QueryConfig {

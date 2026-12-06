@@ -1,0 +1,51 @@
+// Core web/mobile runtime services to index (keeps the dataset focused, like the GCP curated list).
+export const ALLOWED_SERVICES = [
+  'AmazonEC2', 'AWSLambda', 'AmazonECS', 'AmazonEKS', 'AmazonECR',
+  'AmazonRDS', 'AmazonDynamoDB', 'AmazonElastiCache', 'AmazonDocDB', 'AmazonMemoryDB',
+  'AmazonS3',
+  'AmazonCloudFront', 'AWSELB', 'AmazonVPC', 'AmazonRoute53', 'AWSDataTransfer',
+  'AmazonApiGateway', 'AWSAppSync',
+  'AWSQueueService', 'AmazonSNS', 'AmazonSES',
+  'AmazonCognito', 'AWSSecretsManager',
+  'AWSAmplify',
+];
+
+export const SERVICE_CATEGORIES: Record<string, string> = {
+  AmazonEC2: 'compute',
+  AmazonECS: 'compute',
+  AmazonEKS: 'compute',
+  AWSLambda: 'serverless',
+  AWSAmplify: 'serverless',
+  AmazonRDS: 'database',
+  AmazonDynamoDB: 'database',
+  AmazonElastiCache: 'database',
+  AmazonDocDB: 'database',
+  AmazonMemoryDB: 'database',
+  AmazonS3: 'storage',
+  AmazonECR: 'devtools',
+  AmazonCloudFront: 'network',
+  AWSELB: 'network',
+  AmazonVPC: 'network',
+  AmazonRoute53: 'network',
+  AWSDataTransfer: 'network',
+  AmazonApiGateway: 'network',
+  AWSAppSync: 'network',
+  AWSQueueService: 'messaging',
+  AmazonSNS: 'messaging',
+  AmazonSES: 'messaging',
+  AmazonCognito: 'security',
+  AWSSecretsManager: 'security',
+};
+
+export const REGION_NAMES: Record<string, string> = {
+  'us-east-1': 'US East (N. Virginia)',
+  'us-east-2': 'US East (Ohio)',
+  'eu-west-1': 'Europe (Ireland)',
+  'eu-west-2': 'Europe (London)',
+  'eu-central-1': 'Europe (Frankfurt)',
+  'ap-southeast-1': 'Asia Pacific (Singapore)',
+  'ap-southeast-2': 'Asia Pacific (Sydney)',
+  'ap-northeast-1': 'Asia Pacific (Tokyo)',
+  'me-south-1': 'Middle East (Bahrain)',
+  'me-central-1': 'Middle East (UAE)',
+};

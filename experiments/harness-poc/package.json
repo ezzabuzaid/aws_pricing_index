@@ -1,0 +1,19 @@
+{
+  "name": "harness-poc",
+  "private": true,
+  "type": "module",
+  "description": "Drive Claude Code via AI SDK HarnessAgent on a host-backed (non-Vercel) sandbox using a Claude subscription.",
+  "scripts": {
+    "start": "node poc.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/harness": "1.0.0-canary.13",
+    "@ai-sdk/harness-claude-code": "1.0.0-canary.9"
+  },
+  "devDependencies": {
+    "@ai-sdk/provider-utils": "5.0.0-canary.48",
+    "@types/node": "^24",
+    "typescript": "^5.7"
+  }
+}

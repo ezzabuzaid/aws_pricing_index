@@ -1,97 +1,76 @@
-# AWS Pricing Dataset + Postgres Semantic Layer for AI-Friendly Cloud Cost Analysis
+# Cloud Pricing Index
 
-AWS pricing dataset + Postgres semantic layer for AI-friendly cloud cost analysis.
+A provider-agnostic pipeline that fetches public cloud **list prices** and indexes them into queryable SQLite, with agent-friendly SQL views. One canonical model, one indexer, one CLI — adding a cloud provider is a small, isolated extension.
 
-This repository:
+## Architecture
 
-- Downloads AWS public pricing JSON data by service and region into `aws/`
-- Seeds normalized pricing data into Postgres
-- Exposes agent-friendly SQL views (flattened, service-specific) for natural-language and Text-to-SQL workflows
+Everything normalizes into a single **canonical model** (`product` + an open `product_attribute` key/value bag + `price`), then a shared indexer writes it to a per-provider SQLite file. Provider differences are absorbed by composition, not special-casing:
 
-## Repository layout
+| Pattern | Where | Role |
+|---|---|---|
+| **Adapter** | `src/providers/<id>/adapter.ts` | the only place a provider's native shape is mapped to canonical |
+| **Strategy + Registry** | `PricingProvider` + `src/core/registry.ts` | providers are interchangeable; the CLI is generic over the registry |
+| **Template Method** | `src/core/pipeline.ts` + `indexer.ts` | identical fetch → normalize → index for every provider |
+| **EAV attribute bag** | `product_attribute(name,value)` | each provider expresses its own facets in data, schema unchanged |
+| **Provider views** | `src/providers/<id>/views.sql` | typed querying (e.g. `v_ec2_instances`) per provider, core untouched |
 
-- `aws/` - raw AWS pricing snapshots (one folder per region, one JSON file per service)
-- `compute/fetch-aws-pricing.ts` - pulls AWS pricing catalogs into `aws/`
-- `compute/ddl.sql` - database schema + indexes + analytical views
-- `compute/seed.ts` - ingests raw JSON into Postgres tables
-- `compute/cleanup-regions.ts` - optional cleanup to keep only major regions
-- `use-cases.md` - sample AI/FinOps questions this dataset supports
+Why this matters: AWS publishes ~20 typed attributes per product; GCP gives a free-text description + a few category fields. The canonical core stays stable; the differences live in the attribute bag + each provider's adapter and views.
 
-## Prerequisites
+**Comparability core:** beyond the bag, every product carries typed canonical fields where derivable — `category` (compute/database/storage/…), `vcpu`, `memoryGb` — and every price carries `unitCanonical` (`Hrs`/`h` → `hour`). A `region` dimension maps provider codes to country/continent (`us-east-1`, `europe-west3`, `fsn1` → joinable geo), and `product_fts` (FTS5) gives instant full-text search over descriptions. Fields that can't be honestly derived stay NULL (e.g. GCP SKUs have no machine shape).
 
-- Node.js LTS
-- PostgreSQL 17+
+## Layout
 
-Install dependencies:
+```
+src/core/        types · interfaces · registry · indexer · pipeline · ddl.sql · db · utils
+src/providers/
+  aws/           index · fetcher · adapter · views.sql · types · config
+  gcp/           index · fetcher · adapter · views.sql · services · pricing/ (per-service estimators)
+src/cli/         ingest.ts (clack + flags) · providers.ts (composition root)
+legacy/postgres/ original AWS→Postgres seeder (deprecated, kept for reference)
+tests/           black-box adapter + indexer tests
+aws/  gcp/       raw price snapshots (per provider)
+*_pricing.sqlite the built indexes
+```
+
+## Usage
 
 ```bash
-npm install
+npm run ingest                              # interactive (pick provider → action → scope)
+node src/cli/ingest.ts -p gcp -a index -y   # non-interactive: build the GCP index
+node src/cli/ingest.ts -p aws -a all  -y    # fetch + index AWS
+node src/cli/ingest.ts --help               # flags
 ```
 
-## Quick start
+- **Actions:** `all` (fetch + index) · `fetch` (download raw) · `index` (build DB from existing raw data).
+- **Scope** (`--scope`): GCP = `all` or `<serviceId,…>` (default = curated list in `src/providers/gcp/services.ts`); AWS = `all` or `<region,…>`.
+- **Auth:** GCP fetch uses your `gcloud` token (or `GCP_API_KEY`); AWS Price List is public.
 
-### 1) Fetch raw AWS pricing data
+Query an index with any SQLite client:
 
 ```bash
-node compute/fetch-aws-pricing.ts
+sqlite3 gcp_pricing.sqlite "SELECT * FROM v_gcp_compute WHERE region='us-central1' AND usageType='OnDemand' LIMIT 5;"
+sqlite3 aws_pricing.sqlite "SELECT instanceType,hourlyPriceUsd FROM v_ec2_instances WHERE operatingSystem='Linux' LIMIT 5;"
 ```
 
-This updates:
+Every index also has the shared `v_service_catalog`, plus the canonical `product` / `product_attribute` / `price` tables.
 
-- `aws/index.json`
-- `aws/<region>/<service>.json`
-
-### 2) Initialize the database
-
-Apply schema and views:
+## Develop
 
 ```bash
-DATABASE_URL="postgres://USER:PASSWORD@localhost:5432/aws_compute" \
-psql "$DATABASE_URL" -f compute/ddl.sql
+npm test         # black-box adapter + indexer tests (node:test)
+npm run typecheck  # tsc --noEmit (types are editor/CI only; runtime strips them)
 ```
 
-### 3) Seed Postgres from raw files
+## Adding a provider
 
-Direct command:
+Create `src/providers/<id>/` with:
+1. `fetcher.ts` — download raw price data into `<id>/`.
+2. `adapter.ts` — `AsyncIterable<CanonicalProduct>` from the raw data.
+3. `views.sql` — optional typed views over the canonical tables.
+4. `index.ts` — the `PricingProvider` ({ id, displayName, viewsSql, fetch, normalize }).
 
-```bash
-DATABASE_URL="postgres://USER:PASSWORD@localhost:5432/aws_compute" \
-node compute/seed.ts
-```
+Then register it in `src/cli/providers.ts`. No change to `src/core/`. The CLI lists it automatically.
 
-### 4) (Optional) Keep only major regions
+> `src/providers/hetzner/` is the reference example: ~4 small files mapping `server_type` → product, hardware → attributes, `prices[].location` → EUR price rows. Its fetch needs `HCLOUD_TOKEN` (read-only token from console.hetzner.cloud).
 
-```bash
-DATABASE_URL="postgres://USER:PASSWORD@localhost:5432/aws_compute" \
-node compute/cleanup-regions.ts
-```
-
-## Querying examples
-
-Once seeded, query views such as:
-
-- `v_service_catalog`
-- `v_ec2_instances`
-- `v_lambda`
-
-Example:
-
-```sql
-SELECT
-  "instanceType",
-  "regionCode",
-  "hourlyPriceUsd",
-  "monthlyPriceUsd"
-FROM v_ec2_instances
-WHERE "termType" = 'OnDemand'
-  AND "operatingSystem" = 'Linux'
-  AND "tenancy" = 'Shared'
-ORDER BY "hourlyPriceUsd" ASC
-LIMIT 20;
-```
-
-## Notes
-
-- AWS data collection is network-heavy and can take a long time.
-- Seeding large datasets may require substantial disk and memory.
-- `DATABASE_URL` must be set before running scripts that access Postgres.
+Note on currency: the canonical `price.pricePerUnit` is currency-neutral with a `currency` column (AWS/GCP = USD, Hetzner = net EUR — both are pre-tax list prices).
